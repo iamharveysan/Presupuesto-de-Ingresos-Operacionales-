@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Presupuesto de Ingresos Operacionales – Empresarial</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f7f9fc; --ink:#1c2530; --muted:#6b7280;
+    --line:#e5e7eb; --accent:#2563eb; --good:#16a34a; --bad:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif; color:var(--ink); background:var(--bg)}
+  header{padding:24px 20px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,#fff, #f9fbff)}
+  h1{margin:0 0 6px;font-size:22px}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  main{max-width:1100px; margin:20px auto; padding:0 16px 40px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 16px 8px; margin-bottom:16px}
+  .row{display:flex; gap:12px; flex-wrap:wrap}
+  .row > *{flex:1}
+  label{font-size:12px; color:var(--muted); display:block; margin-bottom:6px}
+  input[type="text"],input[type="number"]{
+    width:100%; padding:10px 10px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink)
+  }
+  input[type="number"]{text-align:right}
+  .btn{
+    appearance:none; border:1px solid var(--line); background:#fff; color:var(--ink);
+    border-radius:10px; padding:10px 14px; font-size:14px; cursor:pointer
+  }
+  .btn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .btn.ghost{background:#fff}
+  .btn.warn{background:#fff3f3; border-color:#fdd; color:#b91c1c}
+  .toolbar{display:flex; gap:8px; justify-content:flex-end; padding:8px 0 0}
+  table{width:100%; border-collapse:collapse; margin-top:10px}
+  th, td{border-bottom:1px solid var(--line); padding:10px 8px; font-size:14px}
+  th{font-weight:600; color:#374151; background:#fff}
+  td input{border:1px solid var(--line); border-radius:8px; padding:8px}
+  .note{font-size:12px; color:var(--muted)}
+  .tag{font-size:12px; padding:2px 8px; border-radius:999px; background:#eef2ff; color:#3730a3}
+  .grid{display:grid; grid-template-columns: repeat(3,1fr); gap:12px}
+  .kpi{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px}
+  .kpi .label{font-size:12px; color:var(--muted)}
+  .kpi .val{font-size:18px; margin-top:2px}
+  .caps{font-size:11px; letter-spacing:.04em; color:var(--muted)}
+  .right{text-align:right}
+  .center{text-align:center}
+  .chip{display:inline-flex; gap:6px; align-items:center; background:#eef2ff; color:#3730a3; border-radius:999px; padding:4px 10px; font-size:12px}
+  .mini{font-size:12px}
+  .sep{height:1px; background:var(--line); margin:10px 0}
+  .flex{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .w-120{width:120px}
+  .w-160{width:160px}
+  .danger{color:var(--bad)}
+  .ok{color:var(--good)}
+  .chart{width:100%; height:170px; border:1px dashed var(--line); border-radius:10px; background:#fff; position:relative; overflow:hidden}
+  .bar{position:absolute; bottom:0; width:60px; border-radius:6px 6px 0 0; background:var(--accent); opacity:.9}
+  .bar:nth-child(2){left:80px}
+  .bar:nth-child(3){left:160px; background:#10b981}
+  .legend{display:flex; gap:12px; font-size:12px; color:var(--muted); margin-top:6px}
+  .sw{display:inline-block; width:10px; height:10px; background:var(--accent); border-radius:2px}
+  .sw.g{background:#10b981}
+</style>
+</head>
+<body>
+<header>
+  <h1>Presupuesto de Ingresos Operacionales – Nivel empresarial</h1>
+  <p>Ingresa tus líneas de negocio, precios, unidades, capacidad y ajusta escenarios. Todo se calcula en vivo.</p>
+</header>
+
+<main>
+  <!-- Configuración general -->
+  <section class="card">
+    <div class="row">
+      <div>
+        <label>Empresa / Proyecto</label>
+        <input id="empresa" type="text" placeholder="Ej: Energía Limpia S.A.S." />
+      </div>
+      <div class="w-160">
+        <label>Meses (horizonte)</label>
+        <input id="meses" type="number" min="1" value="12" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="w-160">
+        <span class="caps">Escenario Probable</span>
+      </div>
+      <div class="w-160">
+        <label>Ajuste precio (%)</label>
+        <input id="probPrecio" type="number" value="0" />
+      </div>
+      <div class="w-160">
+        <label>Ajuste unidades (%)</label>
+        <input id="probUnidades" type="number" value="0" />
+      </div>
+      <div class="w-160">
+        <span class="caps">Escenario Optimista</span>
+      </div>
+      <div class="w-160">
+        <label>Ajuste precio (%)</label>
+        <input id="optPrecio" type="number" value="10" />
+      </div>
+      <div class="w-160">
+        <label>Ajuste unidades (%)</label>
+        <input id="optUnidades" type="number" value="20" />
+      </div>
+      <div class="w-160">
+        <span class="caps">Escenario Pesimista</span>
+      </div>
+      <div class="w-160">
+        <label>Ajuste precio (%)</label>
+        <input id="pesPrecio" type="number" value="-7" />
+      </div>
+      <div class="w-160">
+        <label>Ajuste unidades (%)</label>
+        <input id="pesUnidades" type="number" value="-30" />
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="guardar">Guardar</button>
+      <button class="btn ghost" id="cargar">Cargar</button>
+      <button class="btn" id="exportar">Exportar CSV</button>
+      <button class="btn warn" id="limpiar">Limpiar</button>
+    </div>
+  </section>
+
+  <!-- Tabla de líneas de negocio -->
+  <section class="card">
+    <div class="flex">
+      <div class="chip"><span>●</span> Líneas de negocio</div>
+      <button class="btn primary" id="agregar">+ Agregar línea</button>
+    </div>
+    <table id="tabla">
+      <thead>
+        <tr>
+          <th style="width:22%">Línea</th>
+          <th class="right">Precio base (COP)</th>
+          <th class="right">Unidades/mes</th>
+          <th class="right">Capacidad/mes</th>
+          <th>Nota</th>
+          <th class="center">Acción</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <!-- filas dinámicas -->
+      </tbody>
+    </table>
+    <p class="note">La capacidad actúa como tope. Si unidades ajustadas superan la capacidad, se recortan al máximo permitido.</p>
+  </section>
+
+  <!-- Resultados -->
+  <section class="card">
+    <div class="grid">
+      <div class="kpi">
+        <div class="label">Ingresos mensuales – <b>Probable</b></div>
+        <div class="val" id="kpiProbM">$ -</div>
+        <div class="label">Ingresos anuales – <b>Probable</b></div>
+        <div class="val" id="kpiProbA">$ -</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Ingresos mensuales – <b>Optimista</b></div>
+        <div class="val" id="kpiOptM">$ -</div>
+        <div class="label">Ingresos anuales – <b>Optimista</b></div>
+        <div class="val" id="kpiOptA">$ -</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Ingresos mensuales – <b>Pesimista</b></div>
+        <div class="val" id="kpiPesM">$ -</div>
+        <div class="label">Ingresos anuales – <b>Pesimista</b></div>
+        <div class="val" id="kpiPesA">$ -</div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="caps">Comparativo rápido (mensual)</div>
+      <div class="chart" id="chart" aria-label="Barras comparativas">
+        <!-- barras dinámicas -->
+      </div>
+      <div class="legend">
+        <span><span class="sw"></span> Probable</span>
+        <span><span class="sw g"></span> Optimista</span>
+        <span><span class="sw" style="background:#ef4444"></span> Pesimista</span>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div>
+      <div class="caps">Detalle por línea (mensual)</div>
+      <table id="detalle">
+        <thead>
+          <tr>
+            <th>Línea</th>
+            <th class="right">Probable</th>
+            <th class="right">Optimista</th>
+            <th class="right">Pesimista</th>
+          </tr>
+        </thead>
+        <tbody id="detalleBody"></tbody>
+        <tfoot>
+          <tr>
+            <th class="right">TOTAL</th>
+            <th class="right" id="detProb">$ -</th>
+            <th class="right" id="detOpt">$ -</th>
+            <th class="right" id="detPes">$ -</th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="caps">Cómo usar</div>
+    <ul class="mini">
+      <li>Define tus líneas, precios y unidades. Ajusta los % de cada escenario.</li>
+      <li>El cálculo usa <b>precio ajustado × unidades ajustadas</b>, con <i>unidades</i> limitadas por <b>capacidad</b>.</li>
+      <li>“Guardar/Cargar” usa <b>localStorage</b>. “Exportar CSV” arma un archivo con resultados.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  // Utilidades
+  const $ = sel => document.querySelector(sel);
+  const fmt = v => v.toLocaleString('es-CO', {style:'currency', currency:'COP', maximumFractionDigits:0});
+
+  // Estado
+  let lineas = [
+    {nombre:'Sistema solar residencial', precio:18000000, unidades:9, capacidad:12, nota:''},
+    {nombre:'Sistema solar empresarial', precio:60000000, unidades:2, capacidad:3, nota:''},
+  ];
+
+  function plantillaFila(idx, item){
+    return `
+      <tr data-i="${idx}">
+        <td><input type="text" value="${item.nombre ?? ''}" placeholder="Nombre de la línea"></td>
+        <td class="right"><input type="number" min="0" step="1000" value="${item.precio ?? 0}"></td>
+        <td class="right"><input type="number" min="0" step="1" value="${item.unidades ?? 0}"></td>
+        <td class="right"><input type="number" min="0" step="1" value="${item.capacidad ?? 0}"></td>
+        <td><input type="text" value="${item.nota ?? ''}" placeholder="Nota"></td>
+        <td class="center"><button class="btn ghost borrar">Eliminar</button></td>
+      </tr>`;
+  }
+
+  function renderTabla(){
+    const tbody = $('#tbody');
+    tbody.innerHTML = lineas.map((it,i)=>plantillaFila(i,it)).join('');
+  }
+
+  function leerConfig(){
+    return {
+      empresa: $('#empresa').value.trim(),
+      meses: +$('#meses').value || 12,
+      ajustes: {
+        probable: {p:+$('#probPrecio').value||0, u:+$('#probUnidades').value||0},
+        optimista:{p:+$('#optPrecio').value||0,  u:+$('#optUnidades').value||0},
+        pesimista:{p:+$('#pesPrecio').value||0,   u:+$('#pesUnidades').value||0},
+      }
+    }
+  }
+
+  function calcular(){
+    const cfg = leerConfig();
+    const escenarios = ['probable','optimista','pesimista'];
+    const totalesMensuales = {probable:0, optimista:0, pesimista:0};
+    const detalle = [];
+
+    for(const l of lineas){
+      const row = { nombre:l.nombre, mensual:{probable:0, optimista:0, pesimista:0} };
+      for(const s of escenarios){
+        const adjP = 1 + (cfg.ajustes[s].p/100);
+        const adjU = 1 + (cfg.ajustes[s].u/100);
+        const precio = Math.max(0, l.precio*adjP);
+        const unidadesBrutas = Math.max(0, l.unidades*adjU);
+        const unidades = Math.min(unidadesBrutas, (l.capacidad||Infinity));
+        const ingreso = precio * unidades;
+        row.mensual[s] = ingreso;
+        totalesMensuales[s] += ingreso;
+      }
+      detalle.push(row);
+    }
+    const totalesAnuales = {
+      probable: totalesMensuales.probable*cfg.meses,
+      optimista: totalesMensuales.optimista*cfg.meses,
+      pesimista: totalesMensuales.pesimista*cfg.meses,
+    };
+
+    // KPIs
+    $('#kpiProbM').textContent = fmt(totalesMensuales.probable);
+    $('#kpiProbA').textContent = fmt(totalesAnuales.probable);
+    $('#kpiOptM').textContent  = fmt(totalesMensuales.optimista);
+    $('#kpiOptA').textContent  = fmt(totalesAnuales.optimista);
+    $('#kpiPesM').textContent  = fmt(totalesMensuales.pesimista);
+    $('#kpiPesA').textContent  = fmt(totalesAnuales.pesimista);
+
+    // Detalle por línea
+    const dBody = $('#detalleBody');
+    dBody.innerHTML = detalle.map(r => `
+      <tr>
+        <td>${r.nombre || '(sin nombre)'}</td>
+        <td class="right">${fmt(r.mensual.probable)}</td>
+        <td class="right">${fmt(r.mensual.optimista)}</td>
+        <td class="right">${fmt(r.mensual.pesimista)}</td>
+      </tr>
+    `).join('');
+    $('#detProb').textContent = fmt(totalesMensuales.probable);
+    $('#detOpt').textContent  = fmt(totalesMensuales.optimista);
+    $('#detPes').textContent  = fmt(totalesMensuales.pesimista);
+
+    // Mini-gráfico (barras simples con divs)
+    pintarChart([totalesMensuales.probable, totalesMensuales.optimista, totalesMensuales.pesimista]);
+
+    return {cfg, detalle, totalesMensuales, totalesAnuales};
+  }
+
+  function pintarChart(vals){
+    const cont = $('#chart');
+    cont.innerHTML = '';
+    const max = Math.max(...vals, 1);
+    const colores = ['#2563eb','#10b981','#ef4444'];
+    vals.forEach((v,i)=>{
+      const h = Math.max(4, Math.round((v/max)*150));
+      const el = document.createElement('div');
+      el.className = 'bar';
+      el.style.left = (20 + i*90) + 'px';
+      el.style.height = h + 'px';
+      el.style.width = '60px';
+      el.style.background = colores[i];
+      el.title = fmt(v);
+      cont.appendChild(el);
+    });
+  }
+
+  function exportarCSV(){
+    const {cfg, detalle, totalesMensuales, totalesAnuales} = calcular();
+    const header = [
+      'Empresa','Meses',
+      'Linea','PrecioBase','UnidadesMes','Capacidad',
+      'Mensual_Probable','Mensual_Optimista','Mensual_Pesimista'
+    ];
+    const filas = [header.join(',')];
+
+    // Empaquetar líneas con sus insumos actuales de la tabla
+    const tbody = document.querySelectorAll('#tbody tr');
+    tbody.forEach(tr=>{
+      const tds = tr.querySelectorAll('td');
+      const nombre = tds[0].querySelector('input').value.replaceAll(',',' ');
+      const precio = +tds[1].querySelector('input').value || 0;
+      const unidades= +tds[2].querySelector('input').value || 0;
+      const capacidad=+tds[3].querySelector('input').value || 0;
+      const dd = detalle.find(x=>x.nombre===nombre) || {mensual:{probable:0,optimista:0,pesimista:0}};
+      filas.push([
+        `"${cfg.empresa}"`, cfg.meses,
+        `"${nombre}"`, precio, unidades, capacidad,
+        Math.round(dd.mensual?.probable||0),
+        Math.round(dd.mensual?.optimista||0),
+        Math.round(dd.mensual?.pesimista||0)
+      ].join(','));
+    });
+
+    filas.push('');
+    filas.push(['Totales Mensuales', Math.round(totalesMensuales.probable), Math.round(totalesMensuales.optimista), Math.round(totalesMensuales.pesimista)].join(','));
+    filas.push(['Totales Anuales', Math.round(totalesAnuales.probable), Math.round(totalesAnuales.optimista), Math.round(totalesAnuales.pesimista)].join(','));
+
+    const blob = new Blob([filas.join('\n')], {type:'text/csv;charset=utf-8;'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'presupuesto_ingresos_empresarial.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function guardar(){
+    // leer filas actuales
+    const filas = [...document.querySelectorAll('#tbody tr')].map(tr=>{
+      const tds = tr.querySelectorAll('td');
+      return {
+        nombre:  tds[0].querySelector('input').value,
+        precio:  +tds[1].querySelector('input').value || 0,
+        unidades:+tds[2].querySelector('input').value || 0,
+        capacidad:+tds[3].querySelector('input').value || 0,
+        nota:    tds[4].querySelector('input').value
+      }
+    });
+    const payload = {
+      empresa: $('#empresa').value,
+      meses: +$('#meses').value || 12,
+      ajustes: {
+        prob: {p:+$('#probPrecio').value||0, u:+$('#probUnidades').value||0},
+        opt:  {p:+$('#optPrecio').value||0,  u:+$('#optUnidades').value||0},
+        pes:  {p:+$('#pesPrecio').value||0,  u:+$('#pesUnidades').value||0},
+      },
+      lineas: filas
+    };
+    localStorage.setItem('presupuesto_empresarial', JSON.stringify(payload));
+    alert('Guardado ✔');
+  }
+
+  function cargar(){
+    const raw = localStorage.getItem('presupuesto_empresarial');
+    if(!raw){ alert('No hay datos guardados.'); return; }
+    const data = JSON.parse(raw);
+    $('#empresa').value = data.empresa || '';
+    $('#meses').value = data.meses || 12;
+    $('#probPrecio').value = data.ajustes?.prob?.p ?? 0;
+    $('#probUnidades').value = data.ajustes?.prob?.u ?? 0;
+    $('#optPrecio').value  = data.ajustes?.opt?.p ?? 10;
+    $('#optUnidades').value= data.ajustes?.opt?.u ?? 20;
+    $('#pesPrecio').value  = data.ajustes?.pes?.p ?? -7;
+    $('#pesUnidades').value= data.ajustes?.pes?.u ?? -30;
+    lineas = data.lineas?.length ? data.lineas : [];
+    renderTabla();
+    calcular();
+  }
+
+  function limpiar(){
+    if(!confirm('¿Vaciar todo?')) return;
+    $('#empresa').value = '';
+    $('#meses').value = 12;
+    $('#probPrecio').value = 0;
+    $('#probUnidades').value = 0;
+    $('#optPrecio').value = 10;
+    $('#optUnidades').value = 20;
+    $('#pesPrecio').value = -7;
+    $('#pesUnidades').value = -30;
+    lineas = [];
+    renderTabla();
+    calcular();
+  }
+
+  // Eventos
+  $('#agregar').addEventListener('click', ()=>{
+    lineas.push({nombre:'Nueva línea', precio:0, unidades:0, capacidad:0, nota:''});
+    renderTabla(); calcular();
+  });
+
+  $('#tbody').addEventListener('input', (e)=>{
+    const tr = e.target.closest('tr');
+    if(!tr) return;
+    const i = +tr.dataset.i;
+    const tds = tr.querySelectorAll('td');
+    lineas[i] = {
+      nombre:  tds[0].querySelector('input').value,
+      precio:  +tds[1].querySelector('input').value || 0,
+      unidades:+tds[2].querySelector('input').value || 0,
+      capacidad:+tds[3].querySelector('input').value || 0,
+      nota:    tds[4].querySelector('input').value
+    };
+    calcular();
+  });
+
+  $('#tbody').addEventListener('click',(e)=>{
+    if(e.target.classList.contains('borrar')){
+      const tr = e.target.closest('tr');
+      const i = +tr.dataset.i;
+      lineas.splice(i,1);
+      renderTabla(); calcular();
+    }
+  });
+
+  ['empresa','meses','probPrecio','probUnidades','optPrecio','optUnidades','pesPrecio','pesUnidades']
+    .forEach(id => document.getElementById(id).addEventListener('input', calcular));
+
+  $('#exportar').addEventListener('click', exportarCSV);
+  $('#guardar').addEventListener('click', guardar);
+  $('#cargar').addEventListener('click', cargar);
+  $('#limpiar').addEventListener('click', limpiar);
+
+  // Init
+  renderTabla();
+  calcular();
+</script>
+</body>
+</html>
